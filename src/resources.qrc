@@ -1,0 +1,26 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="Main.qml">Main.qml</file>
+        <file alias="tvremote.svg">../share/tvremote.svg</file>
+        <file alias="icons/back.svg">icons/back.svg</file>
+        <file alias="icons/down.svg">icons/down.svg</file>
+        <file alias="icons/forward.svg">icons/forward.svg</file>
+        <file alias="icons/home.svg">icons/home.svg</file>
+        <file alias="icons/keyboard.svg">icons/keyboard.svg</file>
+        <file alias="icons/left.svg">icons/left.svg</file>
+        <file alias="icons/menu.svg">icons/menu.svg</file>
+        <file alias="icons/mute.svg">icons/mute.svg</file>
+        <file alias="icons/ok.svg">icons/ok.svg</file>
+        <file alias="icons/play.svg">icons/play.svg</file>
+        <file alias="icons/power.svg">icons/power.svg</file>
+        <file alias="icons/rewind.svg">icons/rewind.svg</file>
+        <file alias="icons/right.svg">icons/right.svg</file>
+        <file alias="icons/up.svg">icons/up.svg</file>
+        <file alias="icons/voldown.svg">icons/voldown.svg</file>
+        <file alias="icons/volup.svg">icons/volup.svg</file>
+        <file alias="RemoteButton.qml">RemoteButton.qml</file>
+        <file alias="i18n/en.json">i18n/en.json</file>
+        <file alias="i18n/cs.json">i18n/cs.json</file>
+        <file alias="i18n/da.json">i18n/da.json</file>
+    </qresource>
+</RCC>

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "schotek.tvremote",
+  "name": "TV Remote",
+  "version": "1.0.0",
+  "author": "schotek",
+  "description": "A remote control for Android TV in the bar, driven by the TV Remote app",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "TV Remote",
+    "description": "A remote control for Android TV",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

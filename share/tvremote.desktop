@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=TV Remote
+Comment=Remote control for Android TV on the local network
+Comment[cs]=Dálkový ovladač pro Android TV v místní síti
+Comment[da]=Fjernbetjening til Android TV på det lokale netværk
+Exec=tvremote
+Icon=tvremote
+Terminal=false
+Categories=Utility;AudioVideo;
+Keywords=android;tv;shield;remote;
+StartupWMClass=tvremote

@@ -40,6 +40,14 @@ public:
         });
     }
 
+    // Sockets say they hung up as they are destroyed, after the lists that
+    // would hear it are gone.
+    ~FakeTv() override {
+        for (QSslServer *server : {&m_pairing, &m_remote})
+            for (QSslSocket *socket : server->findChildren<QSslSocket *>())
+                socket->disconnect(this);
+    }
+
     quint16 pairingPort() const { return m_pairing.serverPort(); }
     quint16 remotePort() const { return m_remote.serverPort(); }
     QSslCertificate certificate() const { return m_identity.certificate; }

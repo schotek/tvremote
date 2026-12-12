@@ -5,12 +5,19 @@ Google TV, …) on the local network, for [Omarchy](https://omarchy.org). It
 speaks the Android TV Remote protocol v2, the one the Google TV phone app
 uses, so nothing has to be enabled on the TV: no developer mode, no ADB.
 
-![TV Remote connected to a TV](docs/screenshot.png)
+![TV Remote connected to a TV](docs/remote.png)
 
 TVs on the network are found by themselves (through Avahi). Choosing one for
 the first time puts a six-character code on its screen; typing it in pairs the
 two, and from then on the app connects by itself. It follows the Omarchy
 theme and language live.
+
+| Pairing | Shortcuts (`?`) |
+| --- | --- |
+| ![The pairing dialog asking for the code on the TV](docs/pairing.png) | ![The shortcut overlay](docs/shortcuts.png) |
+
+The pictures come from the tests, which drive the real window against a fake
+TV: `TVREMOTE_TEST_SCREENSHOTS=docs bin/test` makes them again.
 
 ## Keys
 

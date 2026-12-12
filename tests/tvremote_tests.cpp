@@ -788,7 +788,17 @@ private slots:
         QCoreApplication::installTranslator(&translator);
         Theme theme(dir.path());
         FakeTv tv;
-        Backend backend(dir.path() + "/config");
+        // Never started, so it only carries the announcements made here.
+        Discovery discovery;
+        Backend backend(dir.path() + "/config", &discovery);
+        // Set to a folder, the test leaves pictures of the window there, for the README.
+        const QString shots = qEnvironmentVariable("TVREMOTE_TEST_SCREENSHOTS");
+        auto shoot = [&](QQuickWindow *window, const QString &name) {
+            if (shots.isEmpty())
+                return;
+            QTest::qWait(500);
+            window->grabWindow().save(shots + "/" + name + ".png");
+        };
 
         QQmlApplicationEngine engine;
         QStringList warnings;
@@ -827,6 +837,16 @@ private slots:
         QVERIFY(backend.addDevice("127.0.0.1", tv.remotePort(), tv.pairingPort()));
         QTRY_VERIFY(codeDialog->property("opened").toBool());
         QCOMPARE(status->property("text").toString(), QString("Waiting for the code shown on the TV"));
+
+        // The network then says what the TV at that address is called, and
+        // announces another one, which is listed without being paired.
+        emit discovery.found("Living Room", "127.0.0.1", tv.remotePort());
+        emit discovery.found("Bedroom", "192.0.2.21", 6466);
+        auto *deviceName = item(window->contentItem(), "deviceName");
+        QVERIFY(deviceName);
+        QCOMPARE(deviceName->property("text").toString(), QString("Living Room"));
+        QCOMPARE(backend.devices().size(), 2);
+        shoot(window, "pairing");
 
         // A wrong code is said to be wrong, and can be typed again.
         const QString code = tv.codeFor(Store(dir.path() + "/config").identity().certificate);
@@ -881,14 +901,12 @@ private slots:
         QTRY_VERIFY(!textDialog->property("visible").toBool());
         QCOMPARE(tv.keys.size(), typed.size() + 2);
 
-        if (const QString shot = qEnvironmentVariable("TVREMOTE_TEST_SCREENSHOT"); !shot.isEmpty()) {
-            QTest::qWait(400);
-            window->grabWindow().save(shot);
-        }
+        shoot(window, "remote");
 
         auto *help = window->findChild<QObject *>("help");
         QTest::keyClick(window, '?');
         QTRY_VERIFY(help->property("opened").toBool());
+        shoot(window, "shortcuts");
         // A Material popup animates out: `opened` drops at once, `visible` after.
         QTest::keyClick(window, Qt::Key_Escape);
         QTRY_VERIFY(!help->property("visible").toBool());
@@ -899,10 +917,11 @@ private slots:
         auto *forgetConfirm = window->findChild<QQuickItem *>("forgetConfirm");
         QTest::keyClick(window, Qt::Key_Delete);
         QTRY_VERIFY(forgetDialog->property("opened").toBool());
-        QCOMPARE(backend.devices().size(), 1);
+        QCOMPARE(backend.devices().size(), 2);
         QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
                           forgetConfirm->mapToScene(QPointF(forgetConfirm->width() / 2, forgetConfirm->height() / 2)).toPoint());
-        QTRY_VERIFY(backend.devices().isEmpty());
+        // It stays listed while the network announces it, no longer paired.
+        QTRY_VERIFY(!backend.devices()[0].toMap().value("paired").toBool());
         QCOMPARE(backend.state(), QString("none"));
         QTRY_VERIFY(!forgetDialog->property("visible").toBool());
 

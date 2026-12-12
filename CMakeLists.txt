@@ -43,4 +43,7 @@ include(GNUInstallDirs)
 install(TARGETS tvremote RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES share/tvremote.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES share/tvremote.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+# The Omarchy bar widget, which tvremote-omarchy links into a user's shell.
+install(DIRECTORY plugin/schotek.tvremote DESTINATION ${CMAKE_INSTALL_DATADIR}/tvremote)
+install(PROGRAMS bin/tvremote-omarchy DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tvremote)

@@ -73,8 +73,8 @@ switch between.
 ![The bar widget's card of remote buttons](docs/widget.png)
 
 ```bash
-ln -s "$PWD/plugin/schotek.tvremote" ~/.config/omarchy/plugins/schotek.tvremote
-omarchy bar put schotek.tvremote --section right
+tvremote-omarchy            # link the plugin and put it on the bar's right side
+tvremote-omarchy --remove   # unlink it again
 ```
 
 It needs `tvremote` on the PATH and a TV paired in the app.

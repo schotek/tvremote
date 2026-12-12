@@ -1,0 +1,38 @@
+#!/bin/bash
+set -euo pipefail
+
+# Puts the TV Remote widget on the Omarchy bar: links the plugin that ships
+# with the app into this user's plugins and adds it to the bar's right side.
+# Run it again after moving the app; `--remove` unlinks it again.
+
+here="$(dirname "$(readlink -f "$0")")"
+plugins="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins"
+target="$plugins/schotek.tvremote"
+
+if [[ ${1:-} == "--remove" ]]; then
+  # Without its plugin the bar has nothing to show in the widget's place.
+  [[ -L $target ]] && rm "$target"
+  exit 0
+fi
+
+# Installed, the plugin is under share/; in a checkout it is under plugin/.
+source=""
+for candidate in "$here/../share/tvremote/schotek.tvremote" "$here/../plugin/schotek.tvremote"; do
+  [[ -f $candidate/manifest.json ]] && source="$(realpath "$candidate")" && break
+done
+if [[ -z $source ]]; then
+  echo "tvremote-omarchy: the plugin isn't installed beside $here" >&2
+  exit 1
+fi
+if ! command -v omarchy >/dev/null; then
+  echo "tvremote-omarchy: this needs Omarchy" >&2
+  exit 1
+fi
+if [[ -e $target && ! -L $target ]]; then
+  echo "tvremote-omarchy: $target is a folder of its own; move it away first" >&2
+  exit 1
+fi
+
+mkdir -p "$plugins"
+ln -sfn "$source" "$target"
+omarchy bar put schotek.tvremote --section right

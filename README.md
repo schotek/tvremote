@@ -67,7 +67,10 @@ bind = SUPER ALT, P, exec, tvremote key play
 
 `plugin/schotek.tvremote` is a bar widget: its icon opens a small card with
 the remote's buttons, and a right click opens the app. It holds a connection
-only while the card is open.
+only while the card is open. With several TVs paired, the card lists them to
+switch between.
+
+![The bar widget's card of remote buttons](docs/widget.png)
 
 ```bash
 ln -s "$PWD/plugin/schotek.tvremote" ~/.config/omarchy/plugins/schotek.tvremote

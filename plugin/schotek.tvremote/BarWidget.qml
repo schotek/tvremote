@@ -105,7 +105,8 @@ BarWidget {
     bar: root.bar
     owner: root
     open: root.popupOpen
-    contentWidth: popup.fittedContentWidth(column.cell * 3 + column.gap * 2)
+    // The card's width counts its padding and border, as its height does.
+    contentWidth: popup.fittedContentWidth(Style.space(60) * 3 + column.gap * 2 + popup.verticalContentInset)
     contentHeight: popup.fittedContentHeight(column.implicitHeight)
 
     Column {
@@ -113,7 +114,9 @@ BarWidget {
       width: parent.width
       spacing: Style.space(10)
 
-      readonly property int cell: Style.space(60)
+      // Three across whatever width the card ends up giving, so a button
+      // is never cut off at its edge.
+      readonly property int cell: Math.floor((column.width - column.gap * 2) / 3)
       readonly property int gap: Style.space(6)
 
       Column {

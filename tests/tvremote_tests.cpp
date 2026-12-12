@@ -574,6 +574,7 @@ private slots:
             QVERIFY(saw("\"state\":\"connected\""));
             QVERIFY(saw("\"app\":\"Netflix\""));
             QVERIFY(said.contains("\"device\":\"Den\""));
+            QVERIFY(said.contains("\"devices\":[\"Den\"]"));
             session.write("home\nvolup\ntext hello\n");
             QTRY_COMPARE(tv.texts, QStringList{"hello"});
             QCOMPARE(tv.keys.mid(2), (QList<QPair<int, int>>{{3, 3}, {24, 3}}));

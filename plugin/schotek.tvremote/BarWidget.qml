@@ -7,8 +7,9 @@ import qs.Ui
 // A remote control for Android TV in the bar. The icon opens a card of
 // buttons; while the card is open, one `tvremote session` holds a connection
 // to the TV used last, so a button's key goes out the moment it is pressed.
-// Nothing runs while the card is closed. Pairing, other TVs and the keyboard
-// are the TV Remote app's, which a right click opens.
+// Nothing runs while the card is closed. With several TVs paired, the card
+// lists them to switch between. Pairing and the keyboard are the TV Remote
+// app's, which a right click opens.
 BarWidget {
   id: root
   moduleName: "schotek.tvremote"
@@ -48,6 +49,15 @@ BarWidget {
     { key: "rewind", glyph: "\u{F045F}" }, { key: "play", glyph: "\u{F040E}" }, { key: "forward", glyph: "\u{F0211}" },
     { key: "voldown", glyph: "\u{F075E}" }, { key: "", glyph: "" }, { key: "volup", glyph: "\u{F075D}" }
   ]
+
+  // The paired TVs, when there is more than one to choose from.
+  readonly property var devices: Array.isArray(tv.devices) && tv.devices.length > 1 ? tv.devices.slice(0, 8) : []
+
+  // A TV names itself, and the kit's button draws its label as rich text,
+  // so anything that could read as markup is taken out of a name first.
+  function plain(text) {
+    return String(text).replace(/[<>&\n\r]/g, " ").slice(0, 40)
+  }
 
   function press(key) {
     if (root.connected) session.write(key + "\n")
@@ -144,6 +154,28 @@ BarWidget {
           wrapMode: Text.Wrap
           maximumLineCount: 3
           elide: Text.ElideRight
+        }
+      }
+
+      Column {
+        width: parent.width
+        spacing: Style.space(4)
+        visible: root.devices.length > 0
+
+        Repeater {
+          model: root.devices
+
+          Button {
+            required property var modelData
+            required property int index
+            width: parent.width
+            text: root.plain(modelData)
+            leftAlign: true
+            foreground: Commons.Color.popups.text
+            bordered: true
+            selected: modelData === root.tv.device
+            onClicked: session.write("device " + index + "\n")
+          }
         }
       }
 

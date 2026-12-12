@@ -35,8 +35,9 @@ Usage:
   tvremote pair <host[:port]> [--name <name>]
                                       pair with a TV; asks for the code it shows
   tvremote session [-d <tv>]          stay connected: takes a key per line on stdin
-                                      (or "text ..." and "launch ..."), and prints
-                                      the TV's state as a line of JSON when it changes
+                                      (or "text ...", "launch ...", "device <n>" for
+                                      the nth paired TV), and prints the TV's state
+                                      as a line of JSON when it changes
 
   -d, --device <tv>   the TV's name or address; the one used last when left out
 
@@ -223,8 +224,23 @@ int session(QCoreApplication &app, QStringList arguments) {
     if (!wanted.isEmpty() && index < 0)
         return fail("no TV is called " + wanted);
 
-    auto report = [&backend] {
+    // The paired TVs, which are the ones a session may switch between: it
+    // never puts a pairing code on a screen.
+    auto paired = [&backend] {
+        QList<int> indexes;
+        const QVariantList all = backend.devices();
+        for (int i = 0; i < all.size(); ++i)
+            if (all[i].toMap().value("paired").toBool())
+                indexes << i;
+        return indexes;
+    };
+    auto report = [&backend, paired] {
+        QJsonArray names;
+        const QVariantList all = backend.devices();
+        for (const int i : paired())
+            names.append(all[i].toMap().value("name").toString());
         out() << QJsonDocument(QJsonObject{
+                                   {"devices", names},
                                    {"device", backend.deviceName()},
                                    {"state", backend.state()},
                                    {"problem", backend.problem()},
@@ -241,6 +257,7 @@ int session(QCoreApplication &app, QStringList arguments) {
     QObject::connect(&backend, &Backend::stateChanged, &app, report);
     QObject::connect(&backend, &Backend::statusChanged, &app, report);
     QObject::connect(&backend, &Backend::currentChanged, &app, report);
+    QObject::connect(&backend, &Backend::devicesChanged, &app, report);
 
     // Read straight from the descriptor: several lines can arrive at once,
     // and a buffering reader would hand over the first and sit on the rest.
@@ -263,6 +280,14 @@ int session(QCoreApplication &app, QStringList arguments) {
                 backend.launch(command.mid(7).trimmed());
             else if (command == "reconnect")
                 backend.reconnect();
+            else if (command.startsWith("device ")) {
+                // By its place in the list this session reported.
+                bool isNumber = false;
+                const int place = command.mid(7).trimmed().toInt(&isNumber);
+                const QList<int> indexes = paired();
+                if (isNumber && place >= 0 && place < indexes.size())
+                    backend.select(indexes[place]);
+            }
             else if (!command.isEmpty())
                 backend.key(command);
         }
